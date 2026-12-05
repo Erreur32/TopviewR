@@ -67,7 +67,8 @@ LABEL org.opencontainers.image.title="TopviewR" \
       io.btop.version="${BTOP_VERSION}" \
       io.nvtop.version="${NVTOP_VERSION}"
 
-RUN apt-get update && apt-get install -y --no-install-recommends tini curl ca-certificates openssl htop tmux \
+# the base image lags behind the security fixes: upgrade first so the image ships the patched packages
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends tini curl ca-certificates openssl htop tmux \
       libncursesw6 libdrm2 libdrm-amdgpu1 libudev1 libwebsockets19t64 libwebsockets-evlib-uv libjson-c5 libuv1t64 zlib1g \
  && rm -rf /var/lib/apt/lists/* \
  # the monitor runs as a non-root UID: it must be able to traverse /root to read its config
