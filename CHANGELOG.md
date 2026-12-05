@@ -8,6 +8,13 @@ TopviewR has its own version; the btop version it ships is listed in each entry.
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-05
+
+### Fixed
+
+- **Esc menu did nothing**: since 1.6.2 every item of the Esc menu (`1` `2` `3`, arrows + Enter, `x`) answered "Syntax error" and the tool stayed the same. The launcher passed the item commands as `{ ... }` blocks, which tmux only parses in its configuration file; they are now plain commands, and `tests/test.sh` checks it.
+- **Mouse in the Esc menu**: a click on an item now switches the tool (the menu was keyboard-only since 1.6.2). The menu is opened with mouse support, and the current tool is still selected when it opens.
+
 ## [1.7.0] - 2026-11-17
 
 ### Added

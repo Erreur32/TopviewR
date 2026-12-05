@@ -137,18 +137,22 @@ printf '%s\n' "$keys" | grep -qE 'command-prompt|new-window|split-window|new-pan
 printf '%s\n' "$keys" | grep 'run-shell' | grep -vF '/usr/local/bin/topviewr-menu.sh' | grep -q . \
 	&& ko "unexpected run-shell" || ok "only the fixed menu launcher"
 
-echo "== menu launcher: current tool selected"
+echo "== menu launcher: current tool selected, mouse on"
 FAKE="$(mktemp -d)"
 cat > "$FAKE/tmux" <<'EOF'
 #!/bin/sh
 case "$1" in
 	show-options) printf '%s\n' htop ;;
-	display-menu) printf '%s\n' "$*" ;;
+	display-menu|send-keys) printf '%s\n' "$*" ;;
 esac
 EOF
 chmod 755 "$FAKE/tmux"
-check "menu starts on the current tool" \
-	"$(docker run --rm -v "$FAKE:/fake:ro" --entrypoint sh "$IMG" -c 'PATH=/fake:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin; /usr/local/bin/topviewr-menu.sh /dev/pts/0 %0' | grep -o -- '-C [0-9]*')" "-C 8"
+launch="$(docker run --rm -v "$FAKE:/fake:ro" --entrypoint sh "$IMG" -c 'PATH=/fake:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin; /usr/local/bin/topviewr-menu.sh /dev/pts/0 %0')"
+check "menu starts on the current tool" "$(printf '%s\n' "$launch" | grep '^send-keys')" "send-keys -c /dev/pts/0 -K Down Down Down"
+printf '%s\n' "$launch" | grep '^display-menu' | grep -qF -- ' -M ' && ok "menu takes the mouse" || ko "menu takes the mouse"
+# { } blocks only parse in tmux.conf: from the launcher every item answered "Syntax error" (1.6.2 to 1.7.0)
+docker run --rm --entrypoint grep "$IMG" -qF "'{" /usr/local/bin/topviewr-menu.sh \
+	&& ko "menu items are plain commands" || ok "menu items are plain commands"
 rm -rf "$FAKE"
 
 echo "== BTOP_MENU=false: tool started directly"
