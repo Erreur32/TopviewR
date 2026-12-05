@@ -1,8 +1,12 @@
 version: 2
 updates:
+  # one PR for all actions: CodeQL init and analyze bumped apart broke the CodeQL jobs (#24, #25)
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    groups:
+      actions:
+        patterns: ["*"]
   - package-ecosystem: docker
     directory: /
     schedule: { interval: weekly }
