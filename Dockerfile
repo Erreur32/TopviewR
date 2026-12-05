@@ -54,7 +54,8 @@ LABEL org.opencontainers.image.title="TopviewR" \
       io.btop.version="${BTOP_VERSION}" \
       io.nvtop.version="${NVTOP_VERSION}"
 
-RUN apk add --no-cache ttyd tini su-exec curl openssl libstdc++ libgcc htop tmux ncurses-libs eudev-libs libdrm \
+# the base image lags behind the security fixes: upgrade first so the image ships the patched packages
+RUN apk upgrade --no-cache && apk add --no-cache ttyd tini su-exec curl openssl libstdc++ libgcc htop tmux ncurses-libs eudev-libs libdrm \
  # the monitor runs as a non-root UID: it must be able to traverse /root to read its config
  && chmod 0755 /root && mkdir -p /root/.config/btop /certs && chmod 0755 /root/.config \
  # htop default theme: Black Night, until a theme is picked in htop (F2, saved in the config volume)
