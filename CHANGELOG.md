@@ -8,6 +8,11 @@ TopviewR has its own version; the btop version it ships is listed in each entry.
 
 ## [Unreleased]
 
+### Documentation
+
+- **`BTOP_GID`**: the README said to set it in `.env`, where it had no effect; it goes in the compose `environment:` block.
+- **AppArmor**: the README explains why the default Docker profile should stay on (`apparmor:unconfined` does not show more GPU processes with the non-root monitor).
+
 ## [1.7.1] - 2026-12-05
 
 ### Fixed
