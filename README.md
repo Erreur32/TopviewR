@@ -219,7 +219,7 @@ stat -c '%g %a %n' /dev/dri/renderD*   # what the entrypoint picks up
 - The `Runs as` line of the startup header must show that GID (`docker logs <container>`).
 - `group_add: [render]` or `group_add: [video]` (by **name**) fails on the Alpine image: there are no `render`/`video` entries in its `/etc/group`, so Docker stops with `Unable to find group render: no matching entries in group file`. If you ever need one, use the numeric GID (`group_add: ["992"]`).
 - `video` (44) is not needed for `renderD*` (they are `root:render 0660`); it only matters for legacy `card0` nodes.
-- To force another group, set `BTOP_GID` in `.env` (it overrides the detected one, and the node must be readable by that group).
+- To force another group, add `BTOP_GID: "992"` (your GID) to the compose `environment:` block: the compose files do not pass it from `.env`. It overrides the detected one, and the node must be readable by that group.
 
 ### NVIDIA
 
@@ -244,6 +244,7 @@ Tested on 2026-11-10 with the hardened compose (non-root, read-only):
 | Intel (i915 / xe) | partial: usage needs `perf` access, blocked for non-root when `kernel.perf_event_paranoid` > 2 (Debian default: 3) | ✅ via libdrm (not tested on hardware) |
 
 - **Per-process GPU usage on AMD and Intel** is read from `/proc/<pid>/fdinfo`. As a non-root user, nvtop only sees it for processes it is allowed to inspect: global usage, VRAM and temperatures are shown, but GPU processes owned by root or by other users may be missing from the process list. That is the price of running non-root. NVIDIA reports processes through the driver, so they all show.
+- **AppArmor: keep the default profile.** `apparmor:unconfined` does not bring those processes back: the monitor runs as UID 10001 without `SYS_PTRACE`, so the kernel refuses these reads whatever the AppArmor profile. It would only remove a protection from a web terminal exposed on the network. The default profile only becomes the limit if you set `BTOP_UID` to a real host account, which is not recommended.
 - The `:nvidia` image ships Debian's **htop 3.4.1** (Alpine: 3.5.3); btop, nvtop and ttyd are the same versions, built from source.
 
 ## Variables
