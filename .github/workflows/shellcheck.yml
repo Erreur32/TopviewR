@@ -1,0 +1,24 @@
+name: ShellCheck
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # shellcheck is preinstalled on GitHub's Ubuntu runners; warnings and errors fail, style notes do not
+      - name: Lint shell scripts
+        run: |
+          shellcheck --version
+          shellcheck -S warning -f gcc ./*.sh scripts/*.sh tests/*.sh
