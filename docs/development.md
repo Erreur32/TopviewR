@@ -5,6 +5,7 @@
 ## Build and test
 
 ```sh
+make lint          # ShellCheck on all shell scripts (same check as CI)
 make build         # local image topviewr:dev (host architecture)
 make test          # build + end-to-end tests (needs Docker and python3)
 make build-nvidia  # Debian (NVIDIA) variant, topviewr:dev-nvidia
@@ -45,6 +46,7 @@ TopviewR has its own version; the btop version it ships is in the `io.btop.versi
 
 - `build.yml`: on every push, every PR and every Monday. Build, tests, Trivy, then multi-arch push to `ghcr.io/erreur32/topviewr` (and to the old name `ghcr.io/erreur32/btop-web` during the transition) with tags `latest`, `1.4.8` and `1.4.8-YYYYMMDD`. On a `vX.Y.Z` tag, a final `release` job creates the GitHub release with the matching CHANGELOG section, after both matrix builds, tests and image pushes succeed.
 - `btop-release.yml`: every Monday, opens a PR when a new btop release is out. PRs created with `GITHUB_TOKEN` do not trigger CI: close and reopen it, or run `build` by hand.
+- `shellcheck.yml`: ShellCheck on every shell script, on every push and every PR; warnings and errors fail, style notes do not.
 - `codeql.yml`: CodeQL analysis of the workflows and the Python test client, on every push, every PR and every Monday.
 - Dependabot: GitHub Actions (grouped in one PR) and base image versions, plus security alerts and fixes.
 - Snyk: GitHub integration (no workflow job), checks pull requests and monitors the repository.

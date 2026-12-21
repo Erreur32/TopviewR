@@ -58,6 +58,7 @@ run() {
 			printf '  NVIDIA:       image ghcr.io/erreur32/topviewr:nvidia and runtime: nvidia\n\n'
 		fi
 		printf '%sEsc or the bottom bar: switch to btop or htop · any other key: back to the list%s' "$D" "$N"
+		# shellcheck disable=SC3045  # read -n: busybox sh on Alpine, bash in the :nvidia image (Dockerfile.nvidia)
 		read -r -n 1 _ </dev/tty
 		return
 	fi
@@ -94,7 +95,9 @@ while :; do
 		printf '%s%s%s%s  %-6s %s%s%s\n' "$mark" "$B" "$k" "$N" "$t" "$D" "$d" "$N"
 	done
 	printf '\n  %sq%s  close this session\n\n%s%s%s\n\nChoice: ' "$B" "$N" "$D" "$hint" "$N"
-	c=""; read -r -n 1 c </dev/tty || exit 0
+	c=""
+	# shellcheck disable=SC3045  # same as above
+	read -r -n 1 c </dev/tty || exit 0
 	case "$c" in
 		"") run "$DEFAULT" ;;
 		1) run btop ;;

@@ -8,6 +8,10 @@ TopviewR has its own version; the btop version it ships is listed in each entry.
 
 ## [Unreleased]
 
+### CI
+
+- **ShellCheck**: a new `shellcheck.yml` workflow lints every shell script on each push and pull request (warnings and errors fail), and `make lint` runs the same check locally.
+
 ### Documentation
 
 - **Shorter README**: features, quick start, main settings, troubleshooting and credits; the details moved to `docs/` (usage, configuration, GPU, security, migration, development). Image sizes corrected (about 15 MB to download for the Alpine image), new sections on updating, reverse proxies and troubleshooting, `BTOP_IMAGE`, `BTOP_CONTAINER_NAME` and `BTOP_CERT_DIR` documented.
