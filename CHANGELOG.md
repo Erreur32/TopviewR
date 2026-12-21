@@ -10,6 +10,7 @@ TopviewR has its own version; the btop version it ships is listed in each entry.
 
 ### Documentation
 
+- **Shorter README**: features, quick start, main settings, troubleshooting and credits; the details moved to `docs/` (usage, configuration, GPU, security, migration, development). Image sizes corrected (about 15 MB to download for the Alpine image), new sections on updating, reverse proxies and troubleshooting, `BTOP_IMAGE`, `BTOP_CONTAINER_NAME` and `BTOP_CERT_DIR` documented.
 - **`BTOP_GID`**: the README said to set it in `.env`, where it had no effect; it goes in the compose `environment:` block.
 - **AppArmor**: the README explains why the default Docker profile should stay on (`apparmor:unconfined` does not show more GPU processes with the non-root monitor).
 
