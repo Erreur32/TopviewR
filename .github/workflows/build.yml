@@ -13,6 +13,11 @@ permissions:
   contents: read
   packages: write
 
+env:
+  # Publish on version tags, on the weekly rebuild and by hand from main. A merge to main is only
+  # built and tested: a new image digest would announce an update to every user for nothing.
+  PUBLISH: ${{ startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && github.event_name != 'push') }}
+
 jobs:
   build:
     # "build" stays the name of the Alpine job: the main-protection ruleset requires that check
@@ -74,10 +79,12 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ${{ matrix.images }}
+          # no automatic "latest" on semver tags: the :nvidia build would overwrite the Alpine one
+          flavor: latest=false
           tags: |
-            type=raw,value=${{ matrix.latest }},enable={{is_default_branch}}
-            type=raw,value=${{ steps.v.outputs.btop }}${{ matrix.suffix }},enable={{is_default_branch}}
-            type=raw,value=${{ steps.v.outputs.btop }}-${{ steps.v.outputs.date }}${{ matrix.suffix }},enable={{is_default_branch}}
+            type=raw,value=${{ matrix.latest }},enable=${{ env.PUBLISH }}
+            type=raw,value=${{ steps.v.outputs.btop }}${{ matrix.suffix }},enable=${{ env.PUBLISH }}
+            type=raw,value=${{ steps.v.outputs.btop }}-${{ steps.v.outputs.date }}${{ matrix.suffix }},enable=${{ env.PUBLISH }}
             type=semver,pattern=v{{version}},suffix=${{ matrix.suffix }}
           labels: |
             org.opencontainers.image.title=TopviewR
@@ -85,7 +92,7 @@ jobs:
             org.opencontainers.image.licenses=Apache-2.0 AND GPL-2.0-or-later AND GPL-3.0-or-later AND MIT AND ISC
 
       - name: Login GHCR
-        if: github.event_name != 'pull_request'
+        if: env.PUBLISH == 'true'
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
@@ -93,7 +100,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build multi-arch and push
-        if: github.event_name != 'pull_request'
+        if: env.PUBLISH == 'true'
         uses: docker/build-push-action@v7
         with:
           context: .

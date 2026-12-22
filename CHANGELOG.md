@@ -10,6 +10,8 @@ TopviewR has its own version; the btop version it ships is listed in each entry.
 
 ### CI
 
+- **Fewer image updates**: a merge to `main` no longer publishes the images, so a documentation change does not announce an update any more. They are published on version tags, on the Monday rebuild and by hand.
+- **`latest` on a release**: the `:nvidia` build of a version tag also wrote the `latest` tag and could replace the Alpine image until the next build of `main`. Each variant now only updates its own tags.
 - **ShellCheck**: a new `shellcheck.yml` workflow lints every shell script on each push and pull request (warnings and errors fail), and `make lint` runs the same check locally.
 
 ### Documentation
