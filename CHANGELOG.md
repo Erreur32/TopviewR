@@ -12,6 +12,7 @@ TopviewR has its own version; the btop version it ships is listed in each entry.
 
 - **Fewer image updates**: a merge to `main` no longer publishes the images, so a documentation change does not announce an update any more. They are published on version tags, on the Monday rebuild and by hand.
 - **`latest` moves last**: the image tags are set only when both variants are built, tested and pushed, and `latest` only after the GitHub release exists. A failed build no longer leaves a half-published version, and a pre-release never becomes `latest`.
+- **Version images never change**: running a release build again keeps the `vX.Y.Z` image already published, and `latest` only moves for the newest release. The Monday rebuild now starts from the newest release instead of `main`, so `latest` never contains unreleased code.
 - **`latest` on a release**: the `:nvidia` build of a version tag also wrote the `latest` tag and could replace the Alpine image until the next build of `main`. Each variant now only updates its own tags.
 - **ShellCheck**: a new `shellcheck.yml` workflow lints every shell script on each push and pull request (warnings and errors fail), and `make lint` runs the same check locally.
 

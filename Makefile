@@ -11,7 +11,7 @@ BUILD_ARGS    = --build-arg VERSION=$(BTOP_VERSION)-$(DATE) \
 
 .PHONY: lint build test scan buildx push build-nvidia test-nvidia
 lint:  ## ShellCheck, same check as CI (warnings and errors)
-	shellcheck -S warning -f gcc ./*.sh scripts/*.sh tests/*.sh
+	shellcheck -S warning -f gcc ./*.sh scripts/*.sh tests/*.sh .github/scripts/*.sh
 
 build:  ## local image, host architecture
 	docker build --pull $(BUILD_ARGS) -t $(LOCAL) .
