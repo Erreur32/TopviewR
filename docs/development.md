@@ -34,17 +34,17 @@ nvtop works the same way (`NVTOP_VERSION`, `NVTOP_SHA256`), as does ttyd in `Doc
 
 | Tag | What it is | When to use it |
 |---|---|---|
-| `latest` | last build of `main` | automatic updates (Watchtower, Dockhand...) |
+| `latest` | last published build: a release, or the Monday rebuild of `main` | automatic updates (Watchtower, Dockhand...) |
 | `vX.Y.Z` | a TopviewR release (see [CHANGELOG](../CHANGELOG.md)) | pin a known version |
 | `1.4.8` | last build shipping btop 1.4.8 | follow one btop version, still get Alpine fixes |
-| `1.4.8-YYYYMMDD` | a dated weekly build | rollback |
+| `1.4.8-YYYYMMDD` | a dated build (weekly or release) | rollback |
 | `nvidia`, `vX.Y.Z-nvidia`, `1.4.8-nvidia`, `1.4.8-YYYYMMDD-nvidia` | the same, Debian variant for NVIDIA GPUs (amd64) | NVIDIA hosts, see [GPU](gpu.md) |
 
 TopviewR has its own version; the btop version it ships is in the `io.btop.version` image label and in the changelog.
 
 ## Automation (GitHub)
 
-- `build.yml`: on every push, every PR and every Monday. Build, tests, Trivy, then multi-arch push to `ghcr.io/erreur32/topviewr` (and to the old name `ghcr.io/erreur32/btop-web` during the transition) with tags `latest`, `1.4.8` and `1.4.8-YYYYMMDD`. On a `vX.Y.Z` tag, a final `release` job creates the GitHub release with the matching CHANGELOG section, after both matrix builds, tests and image pushes succeed.
+- `build.yml`: on every push, every PR and every Monday. Build, tests and Trivy every time. The images are published only on a `vX.Y.Z` tag, on the Monday rebuild (from `main`) and when the workflow is run by hand on `main`, not on each merge: multi-arch push to `ghcr.io/erreur32/topviewr` (and to the old name `ghcr.io/erreur32/btop-web` during the transition) with tags `latest`, `1.4.8` and `1.4.8-YYYYMMDD`. On a `vX.Y.Z` tag, the image also gets that tag and a final `release` job creates the GitHub release with the matching CHANGELOG section, after both matrix builds, tests and image pushes succeed.
 - `btop-release.yml`: every Monday, opens a PR when a new btop release is out. PRs created with `GITHUB_TOKEN` do not trigger CI: close and reopen it, or run `build` by hand.
 - `shellcheck.yml`: ShellCheck on every shell script, on every push and every PR; warnings and errors fail, style notes do not.
 - `codeql.yml`: CodeQL analysis of the workflows and the Python test client, on every push, every PR and every Monday.
