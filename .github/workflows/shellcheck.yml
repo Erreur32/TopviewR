@@ -21,4 +21,4 @@ jobs:
       - name: Lint shell scripts
         run: |
           shellcheck --version
-          shellcheck -S warning -f gcc ./*.sh scripts/*.sh tests/*.sh
+          shellcheck -S warning -f gcc ./*.sh scripts/*.sh tests/*.sh .github/scripts/*.sh

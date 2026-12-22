@@ -34,8 +34,8 @@ nvtop works the same way (`NVTOP_VERSION`, `NVTOP_SHA256`), as does ttyd in `Doc
 
 | Tag | What it is | When to use it |
 |---|---|---|
-| `latest` | last published build: a release, or the Monday rebuild of `main` | automatic updates (Watchtower, Dockhand...) |
-| `vX.Y.Z` | a TopviewR release (see [CHANGELOG](../CHANGELOG.md)) | pin a known version |
+| `latest` | newest release, rebuilt every Monday | automatic updates (Watchtower, Dockhand...) |
+| `vX.Y.Z` | a TopviewR release (see [CHANGELOG](../CHANGELOG.md)), never rewritten | pin a known version |
 | `1.4.8` | last build shipping btop 1.4.8 | follow one btop version, still get Alpine fixes |
 | `1.4.8-YYYYMMDD` | a dated build (weekly or release) | rollback |
 | `nvidia`, `vX.Y.Z-nvidia`, `1.4.8-nvidia`, `1.4.8-YYYYMMDD-nvidia` | the same, Debian variant for NVIDIA GPUs (amd64) | NVIDIA hosts, see [GPU](gpu.md) |
@@ -44,7 +44,7 @@ TopviewR has its own version; the btop version it ships is in the `io.btop.versi
 
 ## Automation (GitHub)
 
-- `build.yml`: on every push, every PR and every Monday. Build, tests and Trivy every time. The images are published only on a `vX.Y.Z` tag, on the Monday rebuild (from `main`) and when the workflow is run by hand on `main`, not on each merge: multi-arch push to `ghcr.io/erreur32/topviewr` (and to the old name `ghcr.io/erreur32/btop-web` during the transition) with tags `latest`, `1.4.8` and `1.4.8-YYYYMMDD`. The images are first pushed without a tag; once both variants are built, tested and pushed, the `publish` job tags them. For a release it sets `vX.Y.Z`, creates the GitHub release with the matching CHANGELOG section, and moves `latest` and the other tags last. A pre-release (`vX.Y.Z-rc.1`) never moves them, and a manual run on a tag only builds and tests.
+- `build.yml`: on every push, every PR and every Monday. Build, tests and Trivy every time. The images are published only on a `vX.Y.Z` tag, on the Monday rebuild and when the workflow is run by hand on `main` (both rebuild the newest release, not `main`), not on each merge: multi-arch push to `ghcr.io/erreur32/topviewr` (and to the old name `ghcr.io/erreur32/btop-web` during the transition) with tags `latest`, `1.4.8` and `1.4.8-YYYYMMDD`. The images are first pushed without a tag; once both variants are built, tested and pushed, the `publish` job tags them. For a release it sets `vX.Y.Z`, creates the GitHub release with the matching CHANGELOG section, and moves `latest` and the other tags last. Only the newest release moves them: not a pre-release (`vX.Y.Z-rc.1`), nor an older tag that is run again. A `vX.Y.Z` image that already exists is kept. A manual run on a tag only builds and tests. The tagging is in `.github/scripts/publish-images.sh`.
 - `btop-release.yml`: every Monday, opens a PR when a new btop release is out. PRs created with `GITHUB_TOKEN` do not trigger CI: close and reopen it, or run `build` by hand.
 - `shellcheck.yml`: ShellCheck on every shell script, on every push and every PR; warnings and errors fail, style notes do not.
 - `codeql.yml`: CodeQL analysis of the workflows and the Python test client, on every push, every PR and every Monday.
